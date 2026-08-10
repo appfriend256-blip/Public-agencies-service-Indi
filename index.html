@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Service Agency - Official Portal</title>
+    
+    <!-- Real PWA Manifest Integration -->
+    <link rel="manifest" id="manifestHolder">
+    <script>
+        const manifestData = {
+            "name": "Public Service Agency",
+            "short_name": "PSA Official",
+            "description": "Public Service Agency Govt MSME Portal",
+            "start_url": "./",
+            "scope": "./",
+            "display": "standalone",
+            "background_color": "#002f34",
+            "theme_color": "#ff1493",
+            "icons": [
+                {
+                    "src": "https://via.placeholder.com/192/002f34/ffce32?text=PSA",
+                    "sizes": "192x192",
+                    "type": "image/png",
+                    "purpose": "any maskable"
+                },
+                {
+                    "src": "https://via.placeholder.com/512/002f34/ffce32?text=PSA",
+                    "sizes": "512x512",
+                    "type": "image/png"
+                }
+            ]
+        };
+        const blob = new Blob([JSON.stringify(manifestData)], {type: 'application/json'});
+        document.getElementById('manifestHolder').setAttribute('href', URL.createObjectURL(blob));
+    </script>
+
+    <style>
+        :root {
+            --blue-main: #002f34;
+            --blue-accent: #0d6efd;
+            --yellow-bright: #ffce32;
+            --pink-vibrant: #ff1493;
+            --pink-light: #ff69b4;
+            --bg-light: #fff5f8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--blue-main); padding-bottom: 70px; }
+
+        /* Direct App Download Header Banner */
+        .app-download-bar {
+            background: linear-gradient(135deg, var(--yellow-bright), var(--pink-vibrant));
+            padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 15px rgba(255, 20, 147, 0.4); position: sticky; top: 0; z-index: 101;
+        }
+        .app-download-bar span { font-weight: 900; font-size: 13px; color: #fff; text-shadow: 1px 1px 2px #000; }
+        .btn-download-app {
+            background: var(--blue-main); color: var(--yellow-bright); border: 2px solid var(--yellow-bright);
+            padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: 900; font-size: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3); transform: perspective(500px) translateZ(5px); transition: 0.2s;
+        }
+        .btn-download-app:active { transform: scale(0.95); }
+
+        /* Header Navigation */
+        header {
+            background: #fff; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 3px solid var(--pink-vibrant); box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .logo-container { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .logo-img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 3px solid var(--yellow-bright); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+        .brand-info h1 { font-size: 15px; color: var(--blue-main); font-weight: 900; line-height: 1.1; }
+        .lic-badge { font-size: 9px; background: var(--pink-vibrant); color: white; padding: 2px 6px; border-radius: 4px; font-weight: bold; display: inline-block; margin-top: 2px; }
+
+        .search-bar { display: flex; flex: 1; max-width: 220px; margin-left: 8px; border: 2px solid var(--pink-vibrant); border-radius: 20px; overflow: hidden; background: #fff; }
+        .search-bar input { width: 100%; padding: 6px 10px; border: none; outline: none; font-size: 12px; }
+        .search-bar button { background: var(--pink-vibrant); color: white; border: none; padding: 0 12px; cursor: pointer; font-weight: bold; }
+
+        /* 3D Banner Slider */
+        .hero-banner-container { padding: 10px 12px 0 12px; }
+        .hero-3d-card {
+            background: linear-gradient(135deg, var(--blue-main) 0%, var(--pink-vibrant) 50%, var(--yellow-bright) 100%);
+            color: white; border-radius: 14px; padding: 14px; text-align: center;
+            box-shadow: 0 10px 20px rgba(255, 20, 147, 0.3); transform: perspective(1000px) rotateX(2deg);
+            border: 2px solid #fff; position: relative; overflow: hidden;
+        }
+        .animated-marquee { display: inline-block; animation: marquee 12s linear infinite; white-space: nowrap; font-weight: 900; font-size: 13px; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); }
+        @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        /* OLX Style Category Bar */
+        .categories { display: flex; gap: 8px; padding: 12px; background: #fff; overflow-x: auto; border-bottom: 2px solid var(--yellow-bright); margin-top: 10px; }
+        .cat-item { padding: 6px 14px; background: #fff0f5; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; color: var(--blue-main); border: 1.5px solid var(--pink-light); }
+        .cat-item.active { background: var(--pink-vibrant); color: white; border-color: var(--pink-vibrant); box-shadow: 0 2px 6px rgba(255, 20, 147, 0.4); }
+
+        /* Compact 2-Column Product Grid */
+        .container { max-width: 1200px; margin: 10px auto; padding: 0 8px; }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        @media(min-width: 768px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 15px; } }
+
+        .card { background: white; border: 2px solid #ffe4e1; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 10px rgba(0,0,0,0.06); transition: 0.2s; }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 8px 15px rgba(255, 20, 147, 0.15); }
+        .card-img { width: 100%; height: 125px; object-fit: cover; background: #eee; }
+        .card-body { padding: 8px; }
+        .card-code { font-size: 10px; background: var(--yellow-bright); color: var(--blue-main); font-weight: 900; padding: 1px 5px; border-radius: 3px; display: inline-block; margin-bottom: 4px; }
+        .card-price { font-size: 15px; font-weight: 900; color: var(--blue-main); }
+        .card-title { font-size: 12px; color: #333; margin: 2px 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card-loc { font-size: 10px; color: #666; margin-bottom: 6px; }
+        .btn-wa-chat { background: #25D366; color: white; border: none; width: 100%; padding: 7px; font-weight: 900; font-size: 11px; border-radius: 6px; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 4px; box-shadow: 0 3px 6px rgba(37,211,102,0.3); }
+
+        /* Floating Add Post Button */
+        .btn-float-add {
+            position: fixed; bottom: 20px; right: 20px; background: linear-gradient(135deg, var(--yellow-bright), var(--pink-vibrant));
+            color: #fff; width: 58px; height: 58px; border-radius: 50%; font-size: 32px; font-weight: bold;
+            display: flex; justify-content: center; align-items: center; border: 3px solid #fff;
+            box-shadow: 0 6px 15px rgba(255, 20, 147, 0.5); cursor: pointer; z-index: 99; text-shadow: 1px 1px 2px #000;
+        }
+
+        /* Modal Popup Styling */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 18px; border-radius: 12px; width: 92%; max-width: 480px; max-height: 90vh; overflow-y: auto; position: relative; border: 3px solid var(--yellow-bright); }
+        .close-btn { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; font-weight: bold; color: var(--pink-vibrant); }
+        .form-group { margin-bottom: 10px; }
+        .form-group label { display: block; font-size: 11px; font-weight: bold; margin-bottom: 3px; color: var(--blue-main); }
+        .form-group input, .form-group select { width: 100%; padding: 8px; border: 1.5px solid var(--pink-light); border-radius: 6px; font-size: 12px; outline: none; }
+        .btn-submit { background: linear-gradient(135deg, var(--blue-main), var(--pink-vibrant)); color: white; width: 100%; padding: 10px; border: none; font-weight: 900; border-radius: 6px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+
+        .img-preview-box { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+        .img-preview-box img { width: 50px; height: 50px; object-fit: cover; border-radius: 6px; border: 2px solid var(--yellow-bright); cursor: pointer; }
+
+        /* Admin Table Styling */
+        .admin-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; }
+        .admin-table th, .admin-table td { border: 1px solid #ddd; padding: 6px; text-align: left; }
+        .admin-table th { background: var(--blue-main); color: var(--yellow-bright); }
+        .btn-delete { background: #dc3545; color: white; border: none; padding: 4px 6px; border-radius: 3px; cursor: pointer; font-weight: bold; }
+
+        /* Lightbox Image Zoom Overlay */
+        .lightbox-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .lightbox-modal img { max-width: 90%; max-height: 80vh; border-radius: 8px; border: 3px solid var(--yellow-bright); }
+    </style>
+</head>
+<body>
+
+    <!-- Direct App Download Header Banner -->
+    <div class="app-download-bar" id="appDownloadBar">
+        <span>📱 INSTALL PUBLIC SERVICE AGENCY APP</span>
+        <button class="btn-download-app" id="installBtn" onclick="triggerAppDownload()">INSTALL NOW</button>
+    </div>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="logo-container" onclick="promptAdminAccess()">
+            <img id="siteLogo" src="https://via.placeholder.com/100?text=PSA+Logo" class="logo-img" alt="Logo">
+            <div class="brand-info">
+                <h1>Public Service Agency</h1>
+                <span class="lic-badge">LICENCE: WB-10-0196452 (GOVT. MSME)</span>
+            </div>
+        </div>
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search property, bike..." onkeyup="filterProducts()">
+            <button>🔍</button>
+        </div>
+    </header>
+
+    <!-- 3D Banner Slider -->
+    <div class="hero-banner-container">
+        <div class="hero-3d-card">
+            <div class="animated-marquee">
+                🔥 Govt. Verified Agency (Estd. 2020) | Direct Agency WhatsApp Chat | Instant Direct Web App Download Active!
+            </div>
+        </div>
+    </div>
+
+    <!-- OLX Category Bar -->
+    <div class="categories">
+        <div class="cat-item active" onclick="setCategory('All', event)">All Categories</div>
+        <div class="cat-item" onclick="setCategory('Properties', event)">Properties & Rooms</div>
+        <div class="cat-item" onclick="setCategory('Vehicles', event)">Vehicles</div>
+        <div class="cat-item" onclick="setCategory('Mobiles', event)">Mobiles</div>
+        <div class="cat-item" onclick="setCategory('Electronics', event)">Electronics</div>
+        <div class="cat-item" onclick="setCategory('Jobs', event)">Jobs & Services</div>
+        <div class="cat-item" onclick="setCategory('Others', event)">Others</div>
+    </div>
+
+    <!-- Compact 2-Column Product Grid -->
+    <div class="container">
+        <div class="grid" id="productGrid"></div>
+    </div>
+
+    <!-- Floating Add Post Button -->
+    <div class="btn-float-add" onclick="openModal('postModal')">+</div>
+
+    <!-- Modal 1: Post Upload Form -->
+    <div class="modal" id="postModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('postModal')">&times;</span>
+            <h3 style="margin-bottom:10px; color: var(--pink-vibrant);">Post Your Classified Ad</h3>
+            <form id="uploadForm" onsubmit="saveProduct(event)">
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="pCategory" required>
+                        <option value="Properties">Properties & Rooms</option>
+                        <option value="Vehicles">Vehicles</option>
+                        <option value="Mobiles">Mobiles</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Jobs">Jobs & Services</option>
+                        <option value="Others">Others (Custom Jobs/Offers)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="pTitle" required placeholder="e.g. 1RK Room in Newtown, Job Vacancy">
+                </div>
+                <div class="form-group">
+                    <label>Price / Salary (₹)</label>
+                    <input type="number" id="pPrice" required placeholder="Price or Salary Amount">
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="pLocation" required placeholder="e.g. Kolkata Newtown">
+                </div>
+                <div class="form-group">
+                    <label>Your Name (Seller/Poster Name)</label>
+                    <input type="text" id="pOwnerName" required placeholder="Full Name">
+                </div>
+                <div class="form-group">
+                    <label>Your Phone Number (Seller/Poster Contact)</label>
+                    <input type="tel" id="pOwnerPhone" required placeholder="10 Digit Phone Number">
+                </div>
+                <div class="form-group">
+                    <label>Upload Images (Up to 4 Photos - Auto Compress KB)</label>
+                    <input type="file" id="pImages" accept="image/*" multiple onchange="previewAndCompressImages(event)" required>
+                    <div class="img-preview-box" id="previewBox"></div>
+                </div>
+                <button type="submit" class="btn-submit">SUBMIT POST</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Details & Agency WhatsApp Redirect -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('detailModal')">&times;</span>
+            <div id="modalDetailContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Secret Admin Panel -->
+    <div class="modal" id="adminModal">
+        <div class="modal-content" style="max-width: 750px;">
+            <span class="close-btn" onclick="closeModal('adminModal')">&times;</span>
+            <h3 style="color:var(--blue-main)">Secret Admin Panel (Public Service Agency)</h3>
+            <hr style="margin:8px 0;">
+            
+            <p style="font-size:12px; margin-bottom:4px;"><b>1. Search Listing by Product Code / Title / Phone:</b></p>
+            <div class="form-group">
+                <input type="text" id="adminSearchInput" placeholder="Type Product Code (e.g. PSA-8492) or Phone Number..." onkeyup="renderAdminPanel()" style="border: 2px solid var(--yellow-bright); padding: 8px;">
+            </div>
+
+            <p style="font-size:12px; margin-bottom:4px;"><b>2. Update Website Logo:</b></p>
+            <div class="form-group">
+                <input type="file" id="adminLogoInput" accept="image/*" onchange="uploadAdminLogo(event)">
+            </div>
+            
+            <p style="font-size:12px; margin-bottom:4px;"><b>3. Manage Listings & View Photos (Click photo to Zoom):</b></p>
+            <div style="overflow-x:auto;">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Photo</th>
+                            <th>Title</th>
+                            <th>Price</th>
+                            <th>Seller Name</th>
+                            <th>Seller Phone</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox Modal for Image Zooming -->
+    <div class="lightbox-modal" id="lightboxModal" onclick="closeLightbox()">
+        <img id="lightboxImg" src="" alt="Zoomed View">
+    </div>
+
+    <script>
+        const ADMIN_PASS = "78764825500";
+        const AGENCY_WHATSAPP = "8343088730";
+        
+        let uploadedImagesBase64 = [];
+        let currentCategory = 'All';
+
+        let initialData = [
+            {
+                id: 101,
+                code: "PSA-8492",
+                category: "Properties",
+                title: "1RK Room Rent",
+                price: "5000",
+                location: "Kolkata Newtown",
+                ownerName: "Subhash Ghosh",
+                ownerPhone: "9830123456",
+                images: ["https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=400&q=80"]
+            },
+            {
+                id: 102,
+                code: "PSA-3910",
+                category: "Vehicles",
+                title: "Hero Splendor Bike (2022)",
+                price: "45000",
+                location: "Kolkata",
+                ownerName: "Rahul Sharma",
+                ownerPhone: "9876543210",
+                images: ["https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=400&q=80"]
+            }
+        ];
+
+        function getProducts() {
+            let data = localStorage.getItem('psa_products');
+            return data ? JSON.parse(data) : initialData;
+        }
+
+        function saveProductsToDB(data) {
+            localStorage.setItem('psa_products', JSON.stringify(data));
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            const products = getProducts();
+            grid.innerHTML = '';
+
+            const filtered = products.filter(p => (currentCategory === 'All' || p.category === currentCategory));
+
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <img src="${p.images[0]}" class="card-img" alt="Item">
+                    <div class="card-body">
+                        <span class="card-code">CODE: ${p.code || 'PSA-'+p.id.toString().slice(-4)}</span>
+                        <div class="card-price">₹ ${Number(p.price).toLocaleString('en-IN')}</div>
+                        <div class="card-title">${p.title}</div>
+                        <div class="card-loc">📍 ${p.location}</div>
+                        <button class="btn-wa-chat" onclick="openProductDetails(${p.id})">💬 Contact Agency</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function previewAndCompressImages(event) {
+            const files = Array.from(event.target.files).slice(0, 4);
+            const previewBox = document.getElementById('previewBox');
+            previewBox.innerHTML = '';
+            uploadedImagesBase64 = [];
+
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.src = e.target.result;
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        const maxWidth = 500;
+                        const scaleSize = maxWidth / img.width;
+                        canvas.width = maxWidth;
+                        canvas.height = img.height * scaleSize;
+
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.6);
+                        uploadedImagesBase64.push(compressedBase64);
+
+                        const thumb = document.createElement('img');
+                        thumb.src = compressedBase64;
+                        previewBox.appendChild(thumb);
+                    }
+                }
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function saveProduct(event) {
+            event.preventDefault();
+            if(uploadedImagesBase64.length === 0) {
+                alert("Please select at least 1 image.");
+                return;
+            }
+
+            const randomCode = "PSA-" + Math.floor(1000 + Math.random() * 9000);
+
+            const newProduct = {
+                id: Date.now(),
+                code: randomCode,
+                category: document.getElementById('pCategory').value,
+                title: document.getElementById('pTitle').value,
+                price: document.getElementById('pPrice').value,
+                location: document.getElementById('pLocation').value,
+                ownerName: document.getElementById('pOwnerName').value,
+                ownerPhone: document.getElementById('pOwnerPhone').value,
+                images: uploadedImagesBase64
+            };
+
+            let products = getProducts();
+            products.unshift(newProduct);
+            saveProductsToDB(products);
+
+            renderProducts();
+            closeModal('postModal');
+            document.getElementById('uploadForm').reset();
+            document.getElementById('previewBox').innerHTML = '';
+            uploadedImagesBase64 = [];
+            alert(`Post Uploaded Successfully! Product Code: ${randomCode}`);
+        }
+
+        function openProductDetails(id) {
+            const products = getProducts();
+            const product = products.find(p => p.id === id);
+            if(!product) return;
+
+            const pCode = product.code || 'PSA-'+product.id.toString().slice(-4);
+            const content = document.getElementById('modalDetailContent');
+            
+            const waText = `*NEW INQUIRY - PUBLIC SERVICE AGENCY*%0A%0A` +
+                           `🔑 *PRODUCT CODE:* ${pCode}%0A` +
+                           `📌 *Title:* ${encodeURIComponent(product.title)}%0A` +
+                           `💰 *Price:* ₹${product.price}%0A` +
+                           `📍 *Location:* ${encodeURIComponent(product.location)}%0A%0A` +
+                           `👤 *SELLER DETAILS (INTERNAL AGENCY USE):*%0A` +
+                           `- *Seller Name:* ${encodeURIComponent(product.ownerName)}%0A` +
+                           `- *Seller Phone:* ${encodeURIComponent(product.ownerPhone)}%0A%0A` +
+                           `Please connect customer for Product Code: ${pCode}`;
+
+            content.innerHTML = `
+                <span class="card-code" style="font-size:12px; padding: 2px 8px;">PRODUCT CODE: ${pCode}</span>
+                <h3 style="margin-top:6px;">${product.title}</h3>
+                <h4 style="color:var(--pink-vibrant); margin: 6px 0;">₹ ${Number(product.price).toLocaleString('en-IN')}</h4>
+                <p style="font-size:12px;">📍 Location: ${product.location}</p>
+                <div class="img-preview-box" style="margin: 10px 0;">
+                    ${product.images.map(img => `<img src="${img}" onclick="zoomImage('${img}')" style="width:100%; height:180px; object-fit:cover; border-radius:6px; margin-bottom:4px; border:2px solid var(--yellow-bright);">`).join('')}
+                </div>
+                <p style="font-size:10px; color:#888;">(Tap image to zoom)</p>
+                <br>
+                <a href="https://wa.me/91${AGENCY_WHATSAPP}?text=${waText}" target="_blank" style="text-decoration:none;">
+                    <button class="btn-wa-chat" style="padding: 10px; font-size: 14px;">💬 Send Product Code & Details to WhatsApp</button>
+                </a>
+            `;
+            openModal('detailModal');
+        }
+
+        function promptAdminAccess() {
+            const input = prompt("Enter Secret Admin Password:");
+            if(input === ADMIN_PASS) {
+                renderAdminPanel();
+                openModal('adminModal');
+            } else if(input !== null) {
+                alert("Incorrect Password!");
+            }
+        }
+
+        function renderAdminPanel() {
+            const tbody = document.getElementById('adminTableBody');
+            const query = (document.getElementById('adminSearchInput') ? document.getElementById('adminSearchInput').value : '').toLowerCase();
+            const products = getProducts();
+            tbody.innerHTML = '';
+
+            const filtered = products.filter(p => {
+                const code = (p.code || 'PSA-'+p.id.toString().slice(-4)).toLowerCase();
+                const title = p.title.toLowerCase();
+                const phone = p.ownerPhone.toLowerCase();
+                return code.includes(query) || title.includes(query) || phone.includes(query);
+            });
+
+            filtered.forEach(p => {
+                const pCode = p.code || 'PSA-'+p.id.toString().slice(-4);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><b style="color:var(--pink-vibrant);">${pCode}</b></td>
+                    <td><img src="${p.images[0]}" onclick="zoomImage('${p.images[0]}')" style="width:38px; height:38px; object-fit:cover; cursor:pointer; border-radius:4px; border:1px solid var(--yellow-bright);"></td>
+                    <td>${p.title}</td>
+                    <td>₹${p.price}</td>
+                    <td>${p.ownerName}</td>
+                    <td><b>${p.ownerPhone}</b></td>
+                    <td><button class="btn-delete" onclick="deleteProductByAdmin(${p.id})">Delete</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function zoomImage(src) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxModal').style.display = 'flex';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightboxModal').style.display = 'none';
+        }
+
+        function deleteProductByAdmin(id) {
+            if(confirm("Delete this listing permanently?")) {
+                let products = getProducts();
+                products = products.filter(p => p.id !== id);
+                saveProductsToDB(products);
+                renderProducts();
+                renderAdminPanel();
+            }
+        }
+
+        function uploadAdminLogo(event) {
+            const file = event.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const logoData = e.target.result;
+                    document.getElementById('siteLogo').src = logoData;
+                    localStorage.setItem('psa_logo', logoData);
+                    alert("Logo updated successfully!");
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function loadSavedLogo() {
+            const savedLogo = localStorage.getItem('psa_logo');
+            if(savedLogo) document.getElementById('siteLogo').src = savedLogo;
+        }
+
+        function setCategory(cat, e) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-item').forEach(el => el.classList.remove('active'));
+            e.target.classList.add('active');
+            renderProducts();
+        }
+
+        function filterProducts() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const grid = document.getElementById('productGrid');
+            const products = getProducts();
+            grid.innerHTML = '';
+
+            const filtered = products.filter(p => p.title.toLowerCase().includes(query) || p.location.toLowerCase().includes(query) || (p.code && p.code.toLowerCase().includes(query)));
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <img src="${p.images[0]}" class="card-img" alt="Item">
+                    <div class="card-body">
+                        <span class="card-code">CODE: ${p.code || 'PSA-'+p.id.toString().slice(-4)}</span>
+                        <div class="card-price">₹ ${Number(p.price).toLocaleString('en-IN')}</div>
+                        <div class="card-title">${p.title}</div>
+                        <div class="card-loc">📍 ${p.location}</div>
+                        <button class="btn-wa-chat" onclick="openProductDetails(${p.id})">💬 Contact Agency</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        /* REAL NATIVE PWA SERVICE WORKER REGISTRATION */
+        if ('serviceWorker' in navigator) {
+            const swContent = `
+                self.addEventListener('install', (e) => self.skipWaiting());
+                self.addEventListener('activate', (e) => self.clients.claim());
+                self.addEventListener('fetch', (e) => e.respondWith(fetch(e.request)));
+            `;
+            const swBlob = new Blob([swContent], {type: 'text/javascript'});
+            navigator.serviceWorker.register(URL.createObjectURL(swBlob))
+                .then(() => console.log("Service Worker Active"))
+                .catch(err => console.log("SW Register Error: ", err));
+        }
+
+        /* DIRECT APP INSTALLATION DIALOG PROMPT */
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('appDownloadBar').style.display = 'flex';
+        });
+
+        function triggerAppDownload() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        document.getElementById('appDownloadBar').style.display = 'none';
+                    }
+                    deferredPrompt = null;
+                });
+            } else {
+                // Direct Chrome App Installation Dialog Fallback
+                window.location.href = window.location.href;
+            }
+        }
+
+        loadSavedLogo();
+        renderProducts();
+    </script>
+</body>
+</html>
